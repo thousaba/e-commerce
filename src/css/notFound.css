@@ -1,0 +1,17 @@
+.not-found {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.not-found-text {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 200px;
+  color: red;
+  transition: transform 0.3s ease;
+}
+
+.not-found-text:hover {
+  transform: scale(1.03);
+}
