@@ -1,4 +1,4 @@
-import {createSlice, createAsyncThunk} from '@reduxjs/toolkit'
+import {createSlice, createAsyncThunk, type PayloadAction} from '@reduxjs/toolkit'
 import axios from 'axios';
 
 
@@ -19,17 +19,19 @@ interface ProductState {
   products: ProductType[];
   selectedProduct: ProductType | null;
   loading: boolean;
+  error: string | null;
 }
 
 const initialState: ProductState ={
     products: [],
     selectedProduct: null,
-    loading: false
+    loading: false,
+    error: null
 }
 
 const BASE_URL = "https://fakestoreapi.com";
 
-export const getAllProducts = createAsyncThunk("getAllProducts", async()=>{
+export const getAllProducts = createAsyncThunk<ProductType[]>("getAllProducts", async()=>{
    const response = await axios.get(`${BASE_URL}/products`);
    return response.data
 
@@ -37,7 +39,7 @@ export const getAllProducts = createAsyncThunk("getAllProducts", async()=>{
 });
 
 
-export const getProductById = createAsyncThunk("getProductById", async (id: string) => {
+export const getProductById = createAsyncThunk<ProductType, string>("getProductById", async (id: string) => {
   const response = await axios.get(`${BASE_URL}/products/${id}`);
   return response.data;
 });
@@ -46,7 +48,7 @@ export const productSlice = createSlice ({
     name: "product",
     initialState,
     reducers:{
-        setSelectedProduct : (state, action) =>{
+        setSelectedProduct : (state, action: PayloadAction<ProductType | null>) =>{
             state.selectedProduct = action.payload;
         }
 
@@ -65,6 +67,14 @@ export const productSlice = createSlice ({
         builder.addCase(getProductById.fulfilled, (state, action) => {
             state.loading = false;
             state.selectedProduct = action.payload;
+        })
+        builder.addCase(getAllProducts.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.error.message ?? 'Bir hata oluştu';
+        })
+        builder.addCase(getProductById.rejected, (state, action) => {
+            state.loading = false;
+            state.error = action.error.message ?? 'Bir hata oluştu';
         })
 
     }
